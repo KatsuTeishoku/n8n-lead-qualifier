@@ -14,6 +14,7 @@ First public portfolio release.
 - Windows 11 scripts: setup, start, stop, verify, connect n8n, import the workflow, and test the webhook.
 - Demo form at `http://localhost:8096`.
 - Fictional labeled set of 18 leads used as the regression suite.
+- Deck rebuilt at 10 × 5.625 inches, matching the Project 1 slide size. The measured figures are unchanged.
 
 ## Unreleased
 
