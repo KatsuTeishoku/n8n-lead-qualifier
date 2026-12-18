@@ -6,8 +6,9 @@ $script:ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (Get-Command 'curl.exe' -CommandType Application -ErrorAction SilentlyContinue) { $script:Curl = 'curl.exe' } else { $script:Curl = 'curl' }
 
 function Invoke-Docker {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$DockerArgs)
-    & docker @DockerArgs
+    # $args (not a param() block) so -d / --build are not parsed as PowerShell switches.
+    & docker.exe @args
+    if ($null -ne $LASTEXITCODE) { $script:LASTEXITCODE = $LASTEXITCODE }
 }
 
 function Get-ContainerState {

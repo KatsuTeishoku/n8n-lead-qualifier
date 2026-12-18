@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1920" height="1080" fill="#ffffff"/>
+  <text x="80" y="78" font-size="36" font-weight="700" fill="#111111">AI Lead Qualifier — n8n workflow</text>
+  <text x="80" y="112" font-size="18" fill="#444444">POST /webhook/lead-qualify  ·  self-hosted n8n  ·  local score  ·  HubSpot Free CRM  ·  Slack</text>
+  <defs>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#111111"/>
+    </marker>
+  </defs>
+  <rect x="70" y="180" width="280" height="110" rx="10" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+  <text x="210" y="222" text-anchor="middle" font-size="20" font-weight="700" fill="#111">Webhook: New Lead</text>
+  <text x="210" y="252" text-anchor="middle" font-size="16" fill="#333">POST /webhook/lead-qualify</text>
+  <path d="M350,235 L410,235" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+  <rect x="410" y="180" width="300" height="110" rx="10" fill="#f2f2f2" stroke="#111111" stroke-width="2"/>
+  <text x="560" y="222" text-anchor="middle" font-size="20" font-weight="700" fill="#111">Qualify</text>
+  <text x="560" y="252" text-anchor="middle" font-size="16" fill="#333">Rubric 0–100 + Ollama</text>
+  <path d="M710,235 L770,235" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+  <polygon points="920,160 1040,235 920,310 800,235" fill="#ffffff" stroke="#111" stroke-width="2"/>
+  <text x="920" y="230" text-anchor="middle" font-size="18" font-weight="700" fill="#111">Tier</text>
+  <text x="920" y="252" text-anchor="middle" font-size="14" fill="#333">switch</text>
+  <text x="210" y="330" text-anchor="middle" font-size="15" fill="#333">Invalid lead → HTTP 422. HubSpot and Slack are not called.</text>
+  <path d="M1040,210 L1120,210" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="1080" y="198" text-anchor="middle" font-size="14" fill="#333">hot ≥ 75</text>
+  <rect x="1120" y="160" width="250" height="90" rx="10" fill="#111111"/>
+  <text x="1245" y="198" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">HubSpot upsert</text>
+  <text x="1245" y="224" text-anchor="middle" font-size="14" fill="#dddddd">lifecycle: opportunity</text>
+  <path d="M1370,205 L1450,205" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+  <rect x="1450" y="160" width="230" height="90" rx="10" fill="#111111"/>
+  <text x="1565" y="198" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Slack alert</text>
+  <text x="1565" y="224" text-anchor="middle" font-size="14" fill="#dddddd">posted</text>
+  <path d="M920,310 L920,430 L1120,430" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="1000" y="400" font-size="14" fill="#333">warm 45–74</text>
+  <rect x="1120" y="385" width="250" height="90" rx="10" fill="#ffffff" stroke="#111" stroke-width="2"/>
+  <text x="1245" y="423" text-anchor="middle" font-size="18" font-weight="700" fill="#111">HubSpot upsert</text>
+  <text x="1245" y="449" text-anchor="middle" font-size="14" fill="#333">lifecycle: lead</text>
+  <path d="M1370,430 L1450,430" fill="none" stroke="#111" stroke-width="2.5" marker-end="url(#ah)"/>
+  <rect x="1450" y="385" width="230" height="90" rx="10" fill="#ffffff" stroke="#111" stroke-width="2"/>
+  <text x="1565" y="423" text-anchor="middle" font-size="18" font-weight="700" fill="#111">Slack note</text>
+  <text x="1565" y="449" text-anchor="middle" font-size="14" fill="#333">posted</text>
+  <path d="M920,310 L920,640 L1120,640" fill="none" stroke="#666" stroke-width="2.5" marker-end="url(#ah)"/>
+  <text x="1000" y="610" font-size="14" fill="#333">cold ≤ 44</text>
+  <rect x="1120" y="595" width="250" height="90" rx="10" fill="#ffffff" stroke="#666" stroke-width="2"/>
+  <text x="1245" y="633" text-anchor="middle" font-size="18" font-weight="700" fill="#111">HubSpot archive</text>
+  <text x="1245" y="659" text-anchor="middle" font-size="14" fill="#333">lifecycle: subscriber</text>
+  <rect x="1450" y="595" width="230" height="90" rx="10" fill="#f7f7f7" stroke="#666" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="1565" y="633" text-anchor="middle" font-size="18" font-weight="700" fill="#333">Slack skipped</text>
+  <text x="1565" y="659" text-anchor="middle" font-size="14" fill="#555">no channel ping</text>
+  <rect x="70" y="820" width="1780" height="180" rx="12" fill="#ffffff" stroke="#111" stroke-width="2"/>
+  <text x="96" y="862" font-size="20" font-weight="700" fill="#111">How a score becomes a route</text>
+  <text x="96" y="900" font-size="17" fill="#222">1. The rubric always scores authority, budget, timeline, need, and company (max 100).</text>
+  <text x="96" y="930" font-size="17" fill="#222">2. In hybrid mode, Ollama may replace that score only when it stays within 15 points. A larger gap keeps the rubric and flags review.</text>
+  <text x="96" y="960" font-size="17" fill="#222">3. Hot and warm leads upsert one HubSpot contact (same email updates, it does not duplicate) and post to Slack. Cold leads are stored and stay quiet.</text>
+</svg>

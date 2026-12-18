@@ -8,7 +8,7 @@ param([int]$TimeoutMinutes = 20)
 Set-Location $script:ProjectRoot
 if (-not (Test-Path (Join-Path $script:ProjectRoot '.env'))) { & "$PSScriptRoot\setup.ps1" }
 Write-Step "docker compose up"
-Invoke-Docker compose up -d --build
+& docker.exe compose up -d --build
 if ($LASTEXITCODE -ne 0) { Write-Error "docker compose up failed" }
 $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
 do {

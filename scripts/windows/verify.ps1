@@ -13,17 +13,25 @@ function Add-Line([string]$Text) { $lines.Add($Text); Write-Host $Text }
 
 if ((Get-ContainerState 'lead-app') -notmatch 'running/healthy') { Write-Error "lead-app is not healthy. Run scripts\windows\start.ps1 first." }
 
-Add-Line '== unit tests inside lead-app =='
-$unit = Invoke-Docker exec lead-app python -m unittest discover -s /tests -v 2>&1 | Out-String
-Add-Line $unit.TrimEnd()
-if ($unit -notmatch 'OK$' -and $unit -notmatch "`nOK`r?`n") {
-    # unittest prints OK as the last line when every test passed
+function Invoke-QuietDocker {
+    # cmd keeps Docker's stderr from becoming a terminating PowerShell error.
+    # unittest writes its progress to stderr even when every test passes.
+    param([string]$Arguments)
+    $outFile = [System.IO.Path]::GetTempFileName()
+    cmd.exe /c "docker.exe $Arguments > `"$outFile`" 2>&1"
+    $text = [System.IO.File]::ReadAllText($outFile)
+    Remove-Item $outFile -Force -ErrorAction SilentlyContinue
+    return $text
 }
-$unitOk = $unit -match '(?m)^OK$'
+
+Add-Line '== unit tests inside lead-app =='
+$unit = Invoke-QuietDocker 'exec lead-app python -m unittest discover -s /tests -v'
+Add-Line $unit.TrimEnd()
+$unitOk = $unit -match '(?m)^OK\s*$'
 Add-Line ("unit tests: " + $(if ($unitOk) { 'PASS' } else { 'FAIL' }))
 
 Add-Line '== HTTP rubric suite =='
-$http = Invoke-Docker exec -e VERIFY_BASE=http://127.0.0.1:8096 lead-app python /app/verify_http.py 2>&1 | Out-String
+$http = Invoke-QuietDocker 'exec -e VERIFY_BASE=http://127.0.0.1:8096 lead-app python /app/verify_http.py'
 Add-Line $http.TrimEnd()
 $jsonLine = ($http -split "`n" | Where-Object { $_ -match '^VERIFY_JSON:' } | Select-Object -Last 1)
 if ($jsonLine) {

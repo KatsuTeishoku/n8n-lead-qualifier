@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Lead Qualifier and CRM Router — Documentation</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Calibri, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #111;
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 8px; font-weight: 700; }
+  h2 { font-size: 15pt; margin: 0 0 8px; padding-top: 2px; border-bottom: 2px solid #111; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 14px 0 4px; page-break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 18px; }
+  li { margin: 0 0 3px; }
+  a { color: #111; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  pre {
+    background: #f4f4f4;
+    border: 1px solid #ccc;
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0 0 10px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; page-break-inside: avoid; }
+  th, td { border: 1px solid #222; padding: 4px 6px; vertical-align: top; text-align: left; font-size: 10pt; }
+  th { background: #111; color: #fff; font-weight: 600; }
+  .cover { page-break-after: always; min-height: 240mm; }
+  .rule { width: 72px; height: 8px; background: #111; margin: 18px 0; }
+  .meta { color: #333; font-size: 12pt; }
+  .section { page-break-before: always; }
+  .section:first-of-type { page-break-before: auto; }
+  figure { margin: 8px 0 12px; page-break-inside: avoid; }
+  figure img { width: 100%; height: auto; border: 1px solid #ccc; }
+  figcaption { font-size: 9.5pt; color: #333; margin-top: 4px; }
+  .small { font-size: 10pt; color: #333; }
+  .footer-note { margin-top: 18px; font-size: 9pt; color: #444; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <p class="meta">Project 5 · Version 1.0.0 · 15 December 2026</p>
+  <div class="rule"></div>
+  <h1>AI Lead Qualifier and CRM Router</h1>
+  <p style="font-size:14pt;max-width:160mm">Webhook, deterministic score, local model, HubSpot Free CRM, and Slack. Self-hosted on Windows 11 with Docker and n8n. Software cost $0.</p>
+  <p class="meta">Jhaycee Anthony P. Acain</p>
+  <p>Repository: <code>n8n-lead-qualifier</code></p>
+  <p>Measured on this PC against n8n 3.5.8 at <code>https://localhost:8443</code> and the qualifier at <code>http://127.0.0.1:8096</code>.</p>
+  <table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>Unit tests in the container</td><td>18 / 18</td></tr>
+    <tr><td>HTTP rubric suite</td><td>25 / 25</td></tr>
+    <tr><td>n8n webhook through Caddy</td><td>5 / 5</td></tr>
+    <tr><td>Security scan of the repo</td><td>9 / 9</td></tr>
+    <tr><td>Local model confirmation (qwen2.5:3b)</td><td>6 / 6 parsed, 6 / 6 same tier, 0 sent to review</td></tr>
+  </table>
+  <p class="small">Live HubSpot and Slack were not called. Tokens were left empty on purpose. The verified path stores the same payloads locally.</p>
+</section>
+
+<section class="section">
+  <h2>1. Purpose</h2>
+  <p>A form or webhook delivers a lead. The workflow scores it, writes a HubSpot contact, and posts to Slack only when the lead is worth a salesperson’s attention. Cold and invalid leads are kept out of the channel.</p>
+  <p>The score is a published rubric with a maximum of 100. Hot is 75 or above. Warm is 45 to 74. Cold is 44 or below. A local model, <code>qwen2.5:3b</code> in Ollama, may replace that score only when its number is between 0 and 100 and within 15 points of the rubric. Outside that band the rubric routes the lead and <code>review_required</code> is true.</p>
+  <p>HubSpot Free CRM and a Slack incoming webhook are optional. With both blank, the app records the contact properties and the Slack text on this machine. The workflow file contains no tokens.</p>
+</section>
+
+<section class="section">
+  <h2>2. Prerequisites</h2>
+  <p>Install these before the first start. Python on the host is not required to run or verify the stack. The unit tests run inside the container.</p>
+  <table>
+    <tr><th>Item</th><th>Used here</th><th>Why</th></tr>
+    <tr><td>Windows 11 64-bit</td><td>This PC</td><td>Docker Desktop’s WSL2 backend</td></tr>
+    <tr><td>Docker Desktop, engine running</td><td>Compose v2</td><td>Builds <code>lead-app</code> and runs Ollama</td></tr>
+    <tr><td>Project 1 self-hosted n8n</td><td>n8n 3.5.8, Postgres 16, Caddy, <code>https://localhost:8443</code></td><td>Hosts the webhook</td></tr>
+    <tr><td>PowerShell 5.1 or 7</td><td>Windows PowerShell</td><td><code>scripts\windows\*.ps1</code></td></tr>
+    <tr><td>Disk</td><td>Ollama image 8.56 GB, model volume 1.8 GB, app image 207 MB</td><td>First <code>start.ps1</code> pulls these</td></tr>
+    <tr><td>Optional</td><td>HubSpot free account and private-app token; Slack free workspace and incoming webhook</td><td>Live CRM and chat. Not required to verify.</td></tr>
+  </table>
+  <p>Not required: an OpenAI key, a paid n8n license, a paid HubSpot seat, or a paid Slack plan.</p>
+  <p><code>py -3</code> is only needed to re-run <code>scripts\benchmark_llm.py</code> or <code>scripts\record-demo.py</code> from Windows. The Windows Store <code>python</code> alias is not a working interpreter on this PC.</p>
+</section>
+
+<section class="section">
+  <h2>3. Start it on Windows 11</h2>
+  <p>Docker Desktop must already be running, and the Project 1 n8n stack must already be up. From the <code>n8n-lead-qualifier</code> folder:</p>
+  <pre>powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\setup.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\start.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\verify.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\connect-n8n.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\import-workflow.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\test-n8n-webhook.ps1</pre>
+  <p><code>setup.ps1</code> copies <code>.env.example</code> to <code>.env</code> once. It does not overwrite an existing <code>.env</code>. Leave <code>HUBSPOT_TOKEN</code> and <code>SLACK_WEBHOOK_URL</code> empty to stay on the local sink.</p>
+  <p><code>start.ps1</code> waits until <code>lead-app</code> is healthy. The model download is the container <code>lead-ollama-init</code>. Watch it with <code>docker compose logs -f lead-ollama-init</code> until it exits 0. Rubric mode works before that finishes. Hybrid mode falls back to the rubric if the model is not ready.</p>
+  <p>Open the form at <code>http://localhost:8096</code>. The form sends <code>score_mode: rubric</code> so a click does not wait on the model. The n8n editor is <code>https://localhost:8443</code>. The production webhook is <code>https://localhost:8443/webhook/lead-qualify</code>.</p>
+  <p>Stop and keep data: <code>.\scripts\windows\stop.ps1</code>. Remove containers: <code>.\scripts\windows\stop.ps1 -Down</code>. Delete the database and the model: <code>.\scripts\windows\stop.ps1 -Purge</code>.</p>
+  <h3>One lead from PowerShell</h3>
+  <pre>curl.exe -k -X POST https://localhost:8443/webhook/lead-qualify -H "Content-Type: application/json" -d "{\"name\":\"Maria Santos\",\"email\":\"maria.santos@northwind.io\",\"company\":\"Northwind Logistics\",\"role\":\"VP Operations\",\"budget_usd\":40000,\"timeline\":\"this month\",\"need\":\"We need n8n workflows to route inbound leads into HubSpot and Slack.\",\"score_mode\":\"rubric\"}"</pre>
+</section>
+
+<section class="section">
+  <h2>4. How it works</h2>
+  <p>n8n receives the JSON body and posts it unchanged to <code>http://lead-app:8096/api/qualify</code>. The app validates the lead, scores it, and returns HTTP 200 even when the lead is invalid, so the Switch node can branch. Invalid leads then answer the webhook with HTTP 422. HubSpot and Slack are not called for those.</p>
+  <pre>Form or webhook
+    -&gt; n8n Webhook: New Lead
+    -&gt; POST lead-app /api/qualify
+    -&gt; Switch on tier
+         hot     -&gt; HubSpot lifecycle opportunity + Slack alert
+         warm    -&gt; HubSpot lifecycle lead        + Slack note
+         cold    -&gt; HubSpot lifecycle subscriber  + no Slack
+         invalid -&gt; HTTP 422, nothing is written to the CRM</pre>
+  <p>The HubSpot and Slack nodes in the workflow call the app, not the vendor APIs directly. The app calls <code>api.hubapi.com</code> and <code>hooks.slack.com</code> only when the matching secret is set and the host is on the allowlist. Otherwise it stores the same property payload with <code>destination: mock</code> and ids such as <code>mock-1</code>. The same email updates the contact. It does not create a second one.</p>
+  <p>The app listens on <code>127.0.0.1:8096</code>. Ollama is published on <code>127.0.0.1:11436</code> so it does not collide with a host Ollama on 11434. n8n reaches the app by joining the Docker network <code>lead-qualifier_lead_internal_net</code>. <code>connect-n8n.ps1</code> does that join. Recreating the n8n container drops the join, so the script has to be run again.</p>
+  <p><code>lead-app</code> runs as uid 10001 with every capability dropped and <code>no-new-privileges</code> set. The data volume is created as that user, so SQLite does not need <code>CHOWN</code>. <code>N8N_BLOCK_ENV_ACCESS_IN_NODE=true</code> on the Project 1 stack means workflow nodes cannot read environment secrets. Tokens stay in the app’s <code>.env</code>.</p>
+  <figure>
+    <img src="diagrams/n8n-lead-qualifier-workflow.png" alt="n8n workflow diagram">
+    <figcaption>Figure 1. Imported workflow <code>leadqual0000001</code>. Twelve nodes. Invalid leads return HTTP 422 under the webhook and never reach HubSpot or Slack.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/windows11-architecture.png" alt="Windows 11 architecture diagram">
+    <figcaption>Figure 2. Windows 11, Docker, the Project 1 n8n stack, and this project’s app and Ollama containers.</figcaption>
+  </figure>
+</section>
+
+<section class="section">
+  <h2>5. Rubric</h2>
+  <p>Maximum 100. Factors are authority 25, budget 25, timeline 20, need 20, and company 10. The labeled set of 18 fictional leads is the regression suite. A change that moves a published score fails <code>tests/test_scorer.py</code>.</p>
+  <table>
+    <tr><th>Factor</th><th>Max</th><th>Rule</th></tr>
+    <tr><td>Authority</td><td>25</td><td>Owner, founder, VP, director, and similar titles. Manager or consultant: 15. Engineer: 8. Student or intern: 2, then −15. “Internal director” is scored as director, because the low-authority words are checked before the decision titles.</td></tr>
+    <tr><td>Budget</td><td>25</td><td>≥ $25,000 → 25; ≥ $8,000 → 18; ≥ $2,000 → 12; any smaller positive amount → 6; “no budget” → 0; blank → 5.</td></tr>
+    <tr><td>Timeline</td><td>20</td><td>This month or ASAP → 20; this quarter → 14; this year → 8; someday → 3; blank → 6.</td></tr>
+    <tr><td>Need</td><td>20</td><td>Two product words (n8n, HubSpot, CRM, Slack, automation, and the rest of the list) → 20; one → 14; vague “software tool” → 8; blank → 4. Homework, backlinks, guest posts, or casino copy → 0 and −30, then the score is capped at 39.</td></tr>
+    <tr><td>Company</td><td>10</td><td>Named company → 10; work email and no company name → 7; free email and no company → 2. A disposable domain scores 0, −25, and cannot be hot (cap 74).</td></tr>
+  </table>
+  <p>The demo and the webhook accept <code>score_mode</code> of <code>hybrid</code> (default), <code>rubric</code>, or <code>llm</code> on the JSON body. That field does not change the process environment, so one rubric click does not turn the model off for the next caller.</p>
+</section>
+
+<section class="section">
+  <h2>6. Results and interpretation</h2>
+  <p>All figures below were measured on this PC on 15 December 2026. Evidence files are in <code>test-evidence/</code>.</p>
+  <h3>Rubric and HTTP</h3>
+  <table>
+    <tr><th>Measure</th><th>Value</th></tr>
+    <tr><td>Unit tests inside the container</td><td>18 / 18</td></tr>
+    <tr><td>HTTP checks</td><td>25 / 25 (18 labeled leads, one duplicate, invalid body, oversized body)</td></tr>
+    <tr><td>Rubric latency, 18 leads</td><td>mean 113.24 ms, p95 198.04 ms, max 199.27 ms</td></tr>
+    <tr><td>Tier mix of the 18 labels</td><td>5 hot, 7 warm, 6 cold</td></tr>
+    <tr><td>Audit after the duplicate</td><td>19 qualified rows: 6 hot, 7 warm, 6 cold</td></tr>
+    <tr><td>Contacts stored</td><td>18. Last action created 17, updated 1 (Maria, <code>mock-1</code>)</td></tr>
+    <tr><td>Slack</td><td>posted 13, skipped 6</td></tr>
+    <tr><td>Invalid email on the demo route</td><td>HTTP 422</td></tr>
+    <tr><td>Invalid email on <code>/api/qualify</code></td><td>HTTP 200 with <code>status: invalid</code>, which is what the n8n switch reads</td></tr>
+    <tr><td>Body over 20,000 bytes</td><td>HTTP 413</td></tr>
+  </table>
+  <p>Every labeled lead matched the published score, including the boundaries at 75, 74, 45, and 44. A second post of the same email updated <code>mock-1</code> instead of creating another contact. That is the behavior a form needs when someone edits and submits again.</p>
+  <h3>n8n webhook</h3>
+  <p>Five calls through Caddy at <code>https://localhost:8443/webhook/lead-qualify</code>, all with <code>score_mode: rubric</code>.</p>
+  <table>
+    <tr><th>Call</th><th>HTTP</th><th>Time</th><th>What happened</th></tr>
+    <tr><td>Hot, Maria Santos</td><td>200</td><td>638.5 ms</td><td>Score 100, HubSpot created, Slack posted</td></tr>
+    <tr><td>Warm, Jon Reyes</td><td>200</td><td>294.1 ms</td><td>Score 63, HubSpot created, Slack posted</td></tr>
+    <tr><td>Cold, Alex Student</td><td>200</td><td>230 ms</td><td>Score 0, HubSpot created, Slack not posted</td></tr>
+    <tr><td>Invalid email</td><td>422</td><td>141.7 ms</td><td>CRM and Slack not called</td></tr>
+    <tr><td>Duplicate Maria</td><td>200</td><td>—</td><td>HubSpot action <code>updated</code></td></tr>
+  </table>
+  <p>Routing through n8n added a few hundred milliseconds on top of the rubric. The hot lead was the slowest of the five at 638.5 ms, still under a second, because that call did not wait on the model.</p>
+  <h3>Local model</h3>
+  <p>Six leads (A, B, C, E, F, N) were scored in hybrid mode with <code>qwen2.5:3b</code>. The prompt includes the rubric score and asks the model to stay inside the evidence. This is a confirmation test. It is not a blind accuracy study.</p>
+  <table>
+    <tr><th>Lead</th><th>Rubric</th><th>Model</th><th>Wall time</th><th>Slack</th></tr>
+    <tr><td>A hot</td><td>100</td><td>100</td><td>66.6 s (model load)</td><td>posted</td></tr>
+    <tr><td>B warm</td><td>63</td><td>63</td><td>9.8 s</td><td>posted</td></tr>
+    <tr><td>C cold</td><td>0</td><td>0</td><td>6.7 s</td><td>skipped</td></tr>
+    <tr><td>E hot boundary</td><td>75</td><td>75</td><td>7.5 s</td><td>posted</td></tr>
+    <tr><td>F warm boundary</td><td>74</td><td>74</td><td>7.5 s</td><td>posted</td></tr>
+    <tr><td>N spam cap</td><td>39</td><td>39</td><td>18.9 s</td><td>skipped</td></tr>
+  </table>
+  <p>6 of 6 responses parsed as a score from 0 to 100. 6 of 6 landed within 15 points. 6 of 6 kept the same tier. None were flagged <code>review_required</code>. All six were <code>routed_by_llm</code> because the model agreed, not because the guard was switched off. Mean wall time across all six was 19.4 s. The five calls after the model was resident averaged about 10.1 s, with a maximum of 18.9 s.</p>
+  <p>The useful result is the one the guard is built for. Lead N is a $90,000 “CEO” asking for casino guest posts. The disqualifier caps the score at 39 before the model is asked, and the model returned 39. The lead stayed cold and Slack was not posted. A separate unit test, not this benchmark, proves the guard itself: a model score of 100 against a rubric score of 10 is ignored, the lead stays cold, and <code>review_required</code> is set.</p>
+  <h3>What was not measured</h3>
+  <p>No request was sent to HubSpot or Slack. Health reported <code>hubspot: mock</code> and <code>slack: mock</code>. A live portal can still reject a property value. That comes back as <code>hubspot.ok: false</code> and the token is not included in the message.</p>
+</section>
+
+<section class="section">
+  <h2>7. Practical use</h2>
+  <p>Point a “request a demo” form at the webhook. Three of the labeled leads show the three desks the router is for.</p>
+  <ul>
+    <li><strong>Maria Santos</strong>, VP Operations at Northwind Logistics, $40,000, this month, asking for n8n into HubSpot and Slack. Score 100, hot. HubSpot lifecycle <code>opportunity</code>, status <code>OPEN</code>. Slack is posted.</li>
+    <li><strong>Jon Reyes</strong>, manager, Gmail, $5,000, looking for a CRM tool. Score 63, warm. Lifecycle <code>lead</code>, status <code>NEW</code>. Slack is posted with a quieter label.</li>
+    <li><strong>Alex Student</strong>, student, budget 0, “homework help for my class project.” Score 0, cold. Lifecycle <code>subscriber</code>, status <code>UNQUALIFIED</code>. Slack is not posted. The row is still in the audit log.</li>
+  </ul>
+  <figure>
+    <img src="../demo/02-hot-lead.png" alt="Demo form showing a hot lead at 100">
+    <figcaption>Figure 3. Demo form after the hot example. The four pipeline steps are on, HubSpot mock-1 is an opportunity, and the recent-scores table shows the rubric source.</figcaption>
+  </figure>
+  <p>To use a real portal: create a HubSpot private app that can read and write contacts (and notes, if you want the qualification note) and set <code>HUBSPOT_TOKEN</code>. Create a Slack incoming webhook and set <code>SLACK_WEBHOOK_URL</code>. The host must be <code>hooks.slack.com</code>. Then <code>docker compose up -d</code>. Send one labeled hot lead without resetting first if you want to see a real contact. The samples use fictional domains such as <code>northwind.io</code> and <code>northstar.example</code>. A live portal may reject <code>.example</code>.</p>
+  <p>The portfolio recording is <code>demo/demo.mp4</code> (15 seconds, 1280×720) and <code>demo/demo.gif</code>. It plays the title card and the four example buttons: hot 100, warm 63, cold 0, and the spam cap at 39. Screenshots <code>demo/01-form.png</code> through <code>demo/05-spam-capped.png</code> are the same run, one frame per state.</p>
+</section>
+
+<section class="section">
+  <h2>8. Pros, cons, and limitations</h2>
+  <h3>Pros</h3>
+  <ul>
+    <li>The path people ask for — webhook, score, CRM, Slack — is one importable n8n workflow.</li>
+    <li>The routing rules are written down and locked to 18 labeled leads. An edit that changes a score fails the test.</li>
+    <li>The model cannot move a lead by more than 15 points. Spam language is capped at 39 before the model is asked.</li>
+    <li>Repeating an email updates one contact. Cold leads do not ping the sales channel.</li>
+    <li>It runs on the Project 1 stack, on Windows 11, with no paid API.</li>
+  </ul>
+  <h3>Cons and limitations</h3>
+  <ul>
+    <li>The keyword lists are English. A lead in another language falls through to the weak or empty need score unless the model, within 15 points, disagrees.</li>
+    <li>The LLM benchmark was told the rubric score. Treat 6/6 agreement as “the model did not fight the rubric,” not as a blind accuracy rate.</li>
+    <li>The first hybrid call took 66.6 s while the model loaded. Budget a warm-up if you demo hybrid mode.</li>
+    <li>Live HubSpot and Slack were not called in this run. The verified path is the local sink plus the payload builder.</li>
+    <li>There is no review-queue screen. <code>review_required: true</code> is a field on the response.</li>
+    <li>One Ollama container serves one request at a time (<code>OLLAMA_NUM_PARALLEL=1</code>).</li>
+    <li>The disposable-email and spam lists are short on purpose. A novel throwaway domain is not on the list.</li>
+    <li>Slack’s free plan keeps a limited message history. The CRM copy is the record that lasts.</li>
+    <li>The Ollama image is 8.56 GB. That is the cost of a local model.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2>9. Hardware and cost</h2>
+  <table>
+    <tr><th></th><th>Minimum</th><th>Recommended</th><th>Measured on this run</th></tr>
+    <tr><td>RAM</td><td>8 GB, with Docker given about 6 GB</td><td>16 GB</td><td><code>lead-ollama</code> 2.80 GiB / 6 GiB with the model loaded; <code>lead-app</code> 54 MiB / 256 MiB; n8n 455 MiB; Postgres 59 MiB; Caddy 52 MiB</td></tr>
+    <tr><td>CPU</td><td>4 cores</td><td>8 threads</td><td>Rubric route about 0.11 s; LLM about 10 s after the model is loaded</td></tr>
+    <tr><td>Disk</td><td>15 GB free</td><td>25 GB free</td><td><code>ollama/ollama</code> 8.56 GB + model volume 1.8 GB + app image 207 MB. n8n’s own image, from Project 1, is 2.16 GB</td></tr>
+    <tr><td>GPU</td><td>None</td><td>Optional, not required</td><td>This run was CPU only</td></tr>
+    <tr><td>Monthly software</td><td>$0</td><td>$0</td><td>HubSpot Free, Slack free webhook, self-hosted n8n, Ollama. Electricity only.</td></tr>
+  </table>
+</section>
+
+<section class="section">
+  <h2>10. Security and secrets checklist</h2>
+  <p>Lead records are personal data: name, email, company, budget, and a free-text need. A fresh clone binds to <code>127.0.0.1</code> and sends those records only to the local audit database.</p>
+  <table>
+    <tr><th>Check</th><th>What good looks like</th></tr>
+    <tr><td>Bind address</td><td><code>BIND_ADDR=127.0.0.1</code>. Do not publish 8096 or 11436 on a public interface.</td></tr>
+    <tr><td>Secrets file</td><td><code>.env</code> stays on the machine and is listed in <code>.gitignore</code>.</td></tr>
+    <tr><td>HubSpot token</td><td>A private-app token, scoped to contact read and write, plus notes if you want the qualification note. Only in <code>.env</code>.</td></tr>
+    <tr><td>Slack webhook</td><td><code>https://hooks.slack.com/services/...</code> only. Any other host is rejected.</td></tr>
+    <tr><td>API key</td><td>Set <code>LEAD_API_KEY</code> and send <code>X-API-Key</code> if anything other than this PC can reach port 8096. The workflow forwards the caller’s header.</td></tr>
+    <tr><td>Reset switch</td><td><code>ALLOW_RESET=1</code> lets <code>POST /api/reset</code> wipe the local log. Set it to <code>0</code> if the port is reachable beyond localhost.</td></tr>
+    <tr><td>n8n</td><td>Project 1 stack: Caddy TLS, Postgres not published, <code>N8N_BLOCK_ENV_ACCESS_IN_NODE=true</code>. The workflow JSON has no tokens.</td></tr>
+    <tr><td>Ollama</td><td>Lead text goes to the local container, not to a paid API, when <code>QUALIFY_MODE=hybrid</code>.</td></tr>
+    <tr><td>Image</td><td><code>lead-app</code> drops all capabilities, sets <code>no-new-privileges</code>, and runs as uid 10001.</td></tr>
+    <tr><td>Logs</td><td>The app does not log the lead email, the HubSpot token, or the Slack URL.</td></tr>
+    <tr><td>Demo data</td><td>The labeled samples are fictional. Do not paste a real export into the form on a shared machine.</td></tr>
+  </table>
+  <p><code>scripts/security-scan.py</code> passed 9 of 9 checks on this tree: no token patterns in the workflow, <code>.env</code> ignored, bind not public, Slack host pinned, and the container user and capability drop present in Compose.</p>
+  <p>If a token leaks: rotate the HubSpot private app, regenerate the Slack webhook, replace the values in <code>.env</code>, and run <code>docker compose up -d</code>. If the token was committed, remove it from history before any push and rotate it anyway. A later commit that deletes the line does not remove it from old commits.</p>
+</section>
+
+<section class="section">
+  <h2>11. Troubleshooting and FAQ</h2>
+  <h3>Windows</h3>
+  <p><strong><code>docker</code> is not recognized.</strong> Start Docker Desktop and wait until the engine is running, then open a new PowerShell window.</p>
+  <p><strong><code>start.ps1</code> says a positional parameter cannot be found.</strong> Run the file. Do not paste <code>docker compose</code> into the script. The scripts call <code>docker.exe</code> so PowerShell does not treat <code>-d</code> and <code>--build</code> as its own switches.</p>
+  <p><strong>Port 8096 or 11436 is in use.</strong> Change <code>APP_PORT</code> or <code>OLLAMA_PORT</code> in <code>.env</code>, then <code>docker compose up -d</code>.</p>
+  <p><strong><code>lead-app</code> stays unhealthy.</strong> <code>docker compose logs lead-app</code>. The usual cause is the image still building, or <code>lead-ollama</code> not healthy yet. The app waits for the Ollama daemon, not for the model download.</p>
+  <p><strong>The first hybrid score is slow.</strong> <code>docker compose logs -f lead-ollama-init</code> until that container exits 0. <code>docker exec lead-ollama ollama list</code> should show <code>qwen2.5:3b</code>. Until then, hybrid mode records <code>llm.status = error</code> and routes on the rubric.</p>
+  <p><strong>WSL needs more memory.</strong> Docker Desktop → Settings → Resources. Give WSL at least 8 GB if Ollama runs next to n8n. 16 GB is the comfortable size for this project plus the Project 1 stack.</p>
+  <h3>n8n</h3>
+  <p><strong>Webhook returns 404.</strong> The workflow is imported but not published, or n8n has not registered the path yet. Re-run <code>import-workflow.ps1</code>. The test script retries a 404 five times.</p>
+  <p><strong>Webhook hangs, then fails.</strong> n8n cannot reach <code>http://lead-app:8096</code>. Re-run <code>connect-n8n.ps1</code>. The join is lost if the n8n container is recreated.</p>
+  <p><strong><code>publish:workflow</code> is not a command.</strong> That n8n is older than 3.5.x. Upgrade the Project 1 image, or publish from the editor.</p>
+  <h3>HubSpot, Slack, and scores</h3>
+  <p><strong>Contacts are <code>mock-N</code>.</strong> <code>HUBSPOT_TOKEN</code> is empty. That is the verified default.</p>
+  <p><strong>HubSpot returns 400.</strong> The payload uses standard properties only: email, firstname, lastname, company, jobtitle, lifecyclestage, hs_lead_status. A portal that customized those options can reject a value. The token is not included in the error.</p>
+  <p><strong>The note does not appear.</strong> Notes use HubSpot association type 202 (note → contact). <code>hubspot.note_error</code> is set when the contact was saved and the note was not.</p>
+  <p><strong>Slack says <code>destination: mock</code>.</strong> <code>SLACK_WEBHOOK_URL</code> is empty, or the host is not <code>hooks.slack.com</code>.</p>
+  <p><strong>Cold leads never reach Slack.</strong> That is the router. They are still written with lifecycle <code>subscriber</code> and status <code>UNQUALIFIED</code>.</p>
+  <p><strong>A lead I consider hot came out warm.</strong> Read <code>reasons</code> and <code>rubric.factors</code>. Usual causes: a free email with no company, a missing budget, or a student or intern role (−15). Spam phrases cap the score at 39.</p>
+  <p><strong>I want the same number every time.</strong> Send <code>"score_mode": "rubric"</code>. The demo form does this. The workflow passes the body through, so the same field works on the webhook.</p>
+  <h3>FAQ</h3>
+  <p><strong>Does this need a paid plan?</strong> No. n8n is the self-hosted image from Project 1. The model is local. HubSpot Free and a Slack incoming webhook are $0. With the tokens blank, the project still runs and records what it would have sent.</p>
+  <p><strong>Where is the database?</strong> Docker volume <code>lead-qualifier_lead_data</code>, file <code>/data/leads.db</code> inside <code>lead-app</code>. <code>stop.ps1 -Purge</code> deletes it.</p>
+  <p><strong>Can a public website post to this?</strong> Only after you set <code>LEAD_API_KEY</code>, set <code>ALLOW_RESET=0</code>, and put a real TLS reverse proxy in front. The published ports are for localhost.</p>
+  <p><strong>Why does the demo form skip the n8n webhook?</strong> It calls the same API the workflow calls, on port 8096, so the recording does not depend on the self-signed certificate. The webhook test is <code>test-n8n-webhook.ps1</code>.</p>
+</section>
+
+<section class="section">
+  <h2>12. Version and changelog</h2>
+  <p>The version matches <code>version</code> from <code>GET /api/health</code>. This release is <strong>1.0.0</strong>, dated 15 December 2026.</p>
+  <ul>
+    <li>Webhook workflow for self-hosted n8n: validate, score, route hot / warm / cold, upsert a HubSpot contact, and notify Slack for hot and warm leads only.</li>
+    <li>Deterministic rubric, 0–100, with published thresholds.</li>
+    <li>Local Ollama (<code>qwen2.5:3b</code>) in hybrid mode. The model score is used only inside a 15-point band.</li>
+    <li>HubSpot Free and Slack when tokens are present. The same payloads are stored locally when they are not.</li>
+    <li>Windows 11 scripts for setup, start, stop, verify, connecting n8n, importing the workflow, and testing the webhook.</li>
+    <li>Demo form, 18-lead regression suite, and the measurements in section 6.</li>
+  </ul>
+  <p>Nothing is unreleased. The next pieces are in section 13, not in the version number.</p>
+</section>
+
+<section class="section">
+  <h2>13. Potential and next steps</h2>
+  <p>The gap this closes is a form that sits in a spreadsheet until someone notices it. The useful next pieces, still on the free tier:</p>
+  <ol>
+    <li>A hot-lead Slack line that includes a booking link.</li>
+    <li>A review list in the demo UI for <code>review_required</code> rows, so a person can override the tier.</li>
+    <li>Round-robin owner assignment once there is more than one HubSpot user. The owner id would be a setting, not a hard-coded name.</li>
+    <li>A second language list, or a hybrid prompt that does not reveal the rubric score, if you want a real disagreement rate instead of a confirmation rate.</li>
+    <li>Phone-number dedupe beside email.</li>
+  </ol>
+  <p>A paid enrichment API is not a next step. It would drop the $0 claim for a gain this rubric does not need on a short form.</p>
+  <p class="footer-note">AI Lead Qualifier and CRM Router · version 1.0.0 · Jhaycee Anthony P. Acain · 15 December 2026. Companion files: README.md, SECURITY.md, CHANGELOG.md, docs/TROUBLESHOOTING.md, docs/AI-Lead-Qualifier-Deck.pptx, demo/demo.mp4, demo/demo.gif.</p>
+</section>
+
+</body>
+</html>

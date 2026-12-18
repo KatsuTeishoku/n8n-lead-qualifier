@@ -1,0 +1,57 @@
+== unit tests inside lead-app ==
+test_cold_is_stored_and_not_posted (test_routing.RoutingTests.test_cold_is_stored_and_not_posted) ... ok
+test_hubspot_base_host_is_allowlisted (test_routing.RoutingTests.test_hubspot_base_host_is_allowlisted) ... ok
+test_lifecycle_and_name_split (test_routing.RoutingTests.test_lifecycle_and_name_split) ... ok
+test_mock_upsert_updates_the_same_contact (test_routing.RoutingTests.test_mock_upsert_updates_the_same_contact) ... ok
+test_single_name_and_empty_company_are_omitted (test_routing.RoutingTests.test_single_name_and_empty_company_are_omitted) ... ok
+test_slack_only_for_hot_and_warm (test_routing.RoutingTests.test_slack_only_for_hot_and_warm) ... ok
+test_slack_url_must_be_the_official_hook_host (test_routing.RoutingTests.test_slack_url_must_be_the_official_hook_host) ... ok
+test_budget_boundaries (test_scorer.ScorerTests.test_budget_boundaries) ... ok
+test_employees_do_not_change_the_score (test_scorer.ScorerTests.test_employees_do_not_change_the_score) ... ok
+test_garbage_llm_score_falls_back (test_scorer.ScorerTests.test_garbage_llm_score_falls_back) ... ok
+test_internal_director_is_not_an_intern (test_scorer.ScorerTests.test_internal_director_is_not_an_intern) ... ok
+test_invalid_leads_have_no_tier (test_scorer.ScorerTests.test_invalid_leads_have_no_tier) ... ok
+test_labeled_leads_match_the_published_rubric (test_scorer.ScorerTests.test_labeled_leads_match_the_published_rubric) ... ok
+test_llm_down_is_not_a_review (test_scorer.ScorerTests.test_llm_down_is_not_a_review) ... ok
+test_llm_inside_tolerance_can_change_the_tier (test_scorer.ScorerTests.test_llm_inside_tolerance_can_change_the_tier) ... ok
+test_llm_outside_tolerance_cannot_invent_a_hot_lead (test_scorer.ScorerTests.test_llm_outside_tolerance_cannot_invent_a_hot_lead) ... ok
+test_tiers (test_scorer.ScorerTests.test_tiers) ... ok
+test_graph_is_closed_and_has_no_secrets (test_workflow.WorkflowTests.test_graph_is_closed_and_has_no_secrets) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.711s
+
+OK
+unit tests: PASS
+== HTTP rubric suite ==
+== HTTP verify http://127.0.0.1:8096 ==
+  [PASS] health is ok  (v1.0.0 hubspot=mock slack=mock)
+  [PASS] reset allowed on this local stack  (HTTP 200)
+  [PASS] A hot 100  (HTTP 200 got 100/hot 199 ms)
+  [PASS] B warm 63  (HTTP 200 got 63/warm 174 ms)
+  [PASS] C cold 0  (HTTP 200 got 0/cold 173 ms)
+  [PASS] D cold 15  (HTTP 200 got 15/cold 151 ms)
+  [PASS] E hot 75  (HTTP 200 got 75/hot 198 ms)
+  [PASS] F warm 74  (HTTP 200 got 74/warm 96 ms)
+  [PASS] G warm 45  (HTTP 200 got 45/warm 113 ms)
+  [PASS] H cold 44  (HTTP 200 got 44/cold 86 ms)
+  [PASS] K warm 66  (HTTP 200 got 66/warm 68 ms)
+  [PASS] L cold 37  (HTTP 200 got 37/cold 66 ms)
+  [PASS] M hot 87  (HTTP 200 got 87/hot 68 ms)
+  [PASS] N cold 39  (HTTP 200 got 39/cold 67 ms)
+  [PASS] O warm 65  (HTTP 200 got 65/warm 69 ms)
+  [PASS] S warm 62  (HTTP 200 got 62/warm 89 ms)
+  [PASS] T cold 23  (HTTP 200 got 23/cold 91 ms)
+  [PASS] U hot 93  (HTTP 200 got 93/hot 109 ms)
+  [PASS] W warm 59  (HTTP 200 got 59/warm 162 ms)
+  [PASS] X hot 100  (HTTP 200 got 100/hot 58 ms)
+  [PASS] duplicate email updates the same CRM contact  (updated mock-1)
+  [PASS] invalid email is rejected  (HTTP 422)
+  [PASS] qualify keeps invalid leads on HTTP 200 for the n8n switch  (HTTP 200)
+  [PASS] oversized payload is rejected  (HTTP 413)
+  [PASS] stats count the labeled set plus the duplicate  (qualified=19)
+== RESULT: 25/25 passed, 0 failed ==
+VERIFY_JSON:{"base": "http://127.0.0.1:8096", "passed": 25, "failed": 0, "total": 25, "labeled": 18, "latency_ms": {"n": 18, "mean": 113.24, "p95": 198.04, "max": 199.27}, "health": {"status": "ok", "version": "1.0.0", "qualify_mode": "hybrid", "ollama": "up", "ollama_model": "qwen2.5:3b", "hubspot": "mock", "slack": "mock", "llm_tolerance": 15, "tiers": {"hot_min": 75, "warm_min": 45}}, "stats": {"qualified": 19, "invalid": 2, "by_tier": {"hot": 6, "warm": 7, "cold": 6}, "contacts_stored": 18, "contacts_last_action_created": 17, "contacts_last_action_updated": 1, "slack_posted": 13, "slack_skipped": 6}, "checks": [{"name": "health is ok", "ok": true, "detail": "v1.0.0 hubspot=mock slack=mock"}, {"name": "reset allowed on this local stack", "ok": true, "detail": "HTTP 200"}, {"name": "A hot 100", "ok": true, "detail": "HTTP 200 got 100/hot 199 ms"}, {"name": "B warm 63", "ok": true, "detail": "HTTP 200 got 63/warm 174 ms"}, {"name": "C cold 0", "ok": true, "detail": "HTTP 200 got 0/cold 173 ms"}, {"name": "D cold 15", "ok": true, "detail": "HTTP 200 got 15/cold 151 ms"}, {"name": "E hot 75", "ok": true, "detail": "HTTP 200 got 75/hot 198 ms"}, {"name": "F warm 74", "ok": true, "detail": "HTTP 200 got 74/warm 96 ms"}, {"name": "G warm 45", "ok": true, "detail": "HTTP 200 got 45/warm 113 ms"}, {"name": "H cold 44", "ok": true, "detail": "HTTP 200 got 44/cold 86 ms"}, {"name": "K warm 66", "ok": true, "detail": "HTTP 200 got 66/warm 68 ms"}, {"name": "L cold 37", "ok": true, "detail": "HTTP 200 got 37/cold 66 ms"}, {"name": "M hot 87", "ok": true, "detail": "HTTP 200 got 87/hot 68 ms"}, {"name": "N cold 39", "ok": true, "detail": "HTTP 200 got 39/cold 67 ms"}, {"name": "O warm 65", "ok": true, "detail": "HTTP 200 got 65/warm 69 ms"}, {"name": "S warm 62", "ok": true, "detail": "HTTP 200 got 62/warm 89 ms"}, {"name": "T cold 23", "ok": true, "detail": "HTTP 200 got 23/cold 91 ms"}, {"name": "U hot 93", "ok": true, "detail": "HTTP 200 got 93/hot 109 ms"}, {"name": "W warm 59", "ok": true, "detail": "HTTP 200 got 59/warm 162 ms"}, {"name": "X hot 100", "ok": true, "detail": "HTTP 200 got 100/hot 58 ms"}, {"name": "duplicate email updates the same CRM contact", "ok": true, "detail": "updated mock-1"}, {"name": "invalid email is rejected", "ok": true, "detail": "HTTP 422"}, {"name": "qualify keeps invalid leads on HTTP 200 for the n8n switch", "ok": true, "detail": "HTTP 200"}, {"name": "oversized payload is rejected", "ok": true, "detail": "HTTP 413"}, {"name": "stats count the labeled set plus the duplicate", "ok": true, "detail": "qualified=19"}]}
+http suite: PASS
+host port http://127.0.0.1:8096/livez : HTTP 200 PASS
+== RESULT: PASS ==

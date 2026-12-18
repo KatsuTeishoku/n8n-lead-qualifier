@@ -50,6 +50,7 @@ services:
       dockerfile: app/Dockerfile
     image: lead-qualifier-app:local
     container_name: lead-app
+    user: "10001:10001"
     restart: unless-stopped
     depends_on:
       lead-ollama: { condition: service_healthy }

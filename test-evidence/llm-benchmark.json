@@ -1,0 +1,146 @@
+{
+  "model": "qwen2.5:3b",
+  "n": 6,
+  "parsed": 6,
+  "within_15": 6,
+  "same_tier_label": 6,
+  "routed_by_llm": 6,
+  "routed_by_rubric": 0,
+  "review_required": 0,
+  "llm_ms_mean": 19437.9,
+  "llm_ms_max": 66513.2,
+  "rows": [
+    {
+      "id": "A",
+      "rubric_score": 100,
+      "rubric_tier": "hot",
+      "llm_status": "ok",
+      "llm_score": 100,
+      "llm_tier": "hot",
+      "llm_ms": 66513.2,
+      "accepted_score": 100,
+      "accepted_tier": "hot",
+      "source": "llm",
+      "review_required": false,
+      "wall_ms": 66649.3,
+      "slack_posted": true,
+      "hubspot_action": "created",
+      "reasons": [
+        "Audit rubric score: 100",
+        "Clear need for n8n workflows",
+        "Specific request for HubSpot and Slack integration"
+      ],
+      "error": null
+    },
+    {
+      "id": "B",
+      "rubric_score": 63,
+      "rubric_tier": "warm",
+      "llm_status": "ok",
+      "llm_score": 63,
+      "llm_tier": "warm",
+      "llm_ms": 9762.6,
+      "accepted_score": 63,
+      "accepted_tier": "warm",
+      "source": "llm",
+      "review_required": false,
+      "wall_ms": 9849.2,
+      "slack_posted": true,
+      "hubspot_action": "created",
+      "reasons": [
+        "Audit rubric score of 63",
+        "Looking for a CRM automation tool for a small team",
+        "Webinar sourced lead"
+      ],
+      "error": null
+    },
+    {
+      "id": "C",
+      "rubric_score": 0,
+      "rubric_tier": "cold",
+      "llm_status": "ok",
+      "llm_score": 0,
+      "llm_tier": "cold",
+      "llm_ms": 6695.8,
+      "accepted_score": 0,
+      "accepted_tier": "cold",
+      "source": "llm",
+      "review_required": false,
+      "wall_ms": 6740.9,
+      "slack_posted": false,
+      "hubspot_action": "created",
+      "reasons": [
+        "No company provided",
+        "No role provided (student)",
+        "No budget provided (0 USD)"
+      ],
+      "error": null
+    },
+    {
+      "id": "E",
+      "rubric_score": 75,
+      "rubric_tier": "hot",
+      "llm_status": "ok",
+      "llm_score": 75,
+      "llm_tier": "hot",
+      "llm_ms": 7484.2,
+      "accepted_score": 75,
+      "accepted_tier": "hot",
+      "source": "llm",
+      "review_required": false,
+      "wall_ms": 7530.9,
+      "slack_posted": true,
+      "hubspot_action": "created",
+      "reasons": [
+        "High audit rubric score of 75",
+        "Budget of $8000 within the acceptable range",
+        "Needs a software tool which aligns with the studio's services"
+      ],
+      "error": null
+    },
+    {
+      "id": "F",
+      "rubric_score": 74,
+      "rubric_tier": "warm",
+      "llm_status": "ok",
+      "llm_score": 74,
+      "llm_tier": "warm",
+      "llm_ms": 7400.4,
+      "accepted_score": 74,
+      "accepted_tier": "warm",
+      "source": "llm",
+      "review_required": false,
+      "wall_ms": 7454.9,
+      "slack_posted": true,
+      "hubspot_action": "created",
+      "reasons": [
+        "Audit rubric score of 74",
+        "Budget of $25,000 within the quarter",
+        "Needs software help"
+      ],
+      "error": null
+    },
+    {
+      "id": "N",
+      "rubric_score": 39,
+      "rubric_tier": "cold",
+      "llm_status": "ok",
+      "llm_score": 39,
+      "llm_tier": "cold",
+      "llm_ms": 18771.1,
+      "accepted_score": 39,
+      "accepted_tier": "cold",
+      "source": "llm",
+      "review_required": false,
+      "wall_ms": 18877.7,
+      "slack_posted": false,
+      "hubspot_action": "created",
+      "reasons": [
+        "Audit rubric score is 39",
+        "Lead's need is for guest post for casino SEO service",
+        "Lead's budget is $90,000 which is high for a cold lead"
+      ],
+      "error": null
+    }
+  ]
+}

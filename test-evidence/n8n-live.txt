@@ -1,0 +1,7 @@
+reset HTTP 200
+  [PASS] hot Maria  (HTTP 200 638.5 ms tier=hot score=100 hubspot=created slack=True)
+  [PASS] warm Jon  (HTTP 200 294.1 ms tier=warm score=63 hubspot=created slack=True)
+  [PASS] cold Alex  (HTTP 200 230 ms tier=cold score=0 hubspot=created slack=False)
+  [PASS] invalid email  (HTTP 422 141.7 ms)
+  [PASS] duplicate Maria updates the contact  (HTTP 200 action=updated)
+== RESULT: 5/5 passed ==
