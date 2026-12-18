@@ -1,0 +1,9 @@
+.git
+.env
+demo
+docs
+test-evidence
+**/__pycache__
+**/*.pyc
+README.md
+*.md

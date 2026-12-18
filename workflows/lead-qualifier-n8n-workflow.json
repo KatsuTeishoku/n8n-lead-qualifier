@@ -1,0 +1,221 @@
+{
+  "name": "AI Lead Qualifier and CRM Router",
+  "id": "leadqual0000001",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "note": "Webhook -> qualify (rubric + local LLM) -> switch hot/warm/cold -> HubSpot Free CRM -> Slack for hot and warm only. URL http://lead-app:8096 requires the n8n container on lead-qualifier_lead_internal_net (scripts/windows/connect-n8n.ps1). Docker Desktop fallback: http://host.docker.internal:8096."
+  },
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "lead-qualify", "responseMode": "responseNode", "options": {} },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Webhook: New Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 360],
+      "webhookId": "b1000000-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://lead-app:8096/api/qualify",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-API-Key", "value": "={{ $('Webhook: New Lead').first().json.headers['x-api-key'] || '' }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "HTTP: Qualify lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 360],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose" }, "combinator": "and", "conditions": [{ "leftValue": "={{ $json.status }}", "rightValue": "invalid", "operator": { "type": "string", "operation": "equals" } }] },
+              "renameOutput": true,
+              "outputKey": "invalid"
+            },
+            {
+              "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose" }, "combinator": "and", "conditions": [{ "leftValue": "={{ $json.accepted ? $json.accepted.tier : '' }}", "rightValue": "hot", "operator": { "type": "string", "operation": "equals" } }] },
+              "renameOutput": true,
+              "outputKey": "hot"
+            },
+            {
+              "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose" }, "combinator": "and", "conditions": [{ "leftValue": "={{ $json.accepted ? $json.accepted.tier : '' }}", "rightValue": "warm", "operator": { "type": "string", "operation": "equals" } }] },
+              "renameOutput": true,
+              "outputKey": "warm"
+            },
+            {
+              "conditions": { "options": { "caseSensitive": true, "typeValidation": "loose" }, "combinator": "and", "conditions": [{ "leftValue": "={{ $json.accepted ? $json.accepted.tier : '' }}", "rightValue": "cold", "operator": { "type": "string", "operation": "equals" } }] },
+              "renameOutput": true,
+              "outputKey": "cold"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Switch: Route by tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [720, 360]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify({ status: 'invalid', errors: $json.errors || [] }) }}", "options": { "responseCode": 422 } },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Respond: Invalid lead",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [980, 80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://lead-app:8096/api/hubspot/contacts",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-API-Key", "value": "={{ $('Webhook: New Lead').first().json.headers['x-api-key'] || '' }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "HTTP: HubSpot upsert (hot)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://lead-app:8096/api/slack/notify",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-API-Key", "value": "={{ $('Webhook: New Lead').first().json.headers['x-api-key'] || '' }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead: $('HTTP: Qualify lead').first().json.lead, accepted: $('HTTP: Qualify lead').first().json.accepted, review_required: $('HTTP: Qualify lead').first().json.review_required, reasons: $('HTTP: Qualify lead').first().json.reasons, contact_id: $json.contact_id }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "HTTP: Slack alert (hot)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 240]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'routed', tier: $('HTTP: Qualify lead').first().json.accepted.tier, score: $('HTTP: Qualify lead').first().json.accepted.score, score_source: $('HTTP: Qualify lead').first().json.accepted.source, rubric_score: $('HTTP: Qualify lead').first().json.rubric.score, review_required: $('HTTP: Qualify lead').first().json.review_required, reasons: $('HTTP: Qualify lead').first().json.reasons, hubspot: $('HTTP: HubSpot upsert (hot)').first().json, slack: $json }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Respond: Hot lead",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1460, 240]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://lead-app:8096/api/hubspot/contacts",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-API-Key", "value": "={{ $('Webhook: New Lead').first().json.headers['x-api-key'] || '' }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "HTTP: HubSpot upsert (warm)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://lead-app:8096/api/slack/notify",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-API-Key", "value": "={{ $('Webhook: New Lead').first().json.headers['x-api-key'] || '' }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead: $('HTTP: Qualify lead').first().json.lead, accepted: $('HTTP: Qualify lead').first().json.accepted, review_required: $('HTTP: Qualify lead').first().json.review_required, reasons: $('HTTP: Qualify lead').first().json.reasons, contact_id: $json.contact_id }) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "HTTP: Slack note (warm)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'routed', tier: $('HTTP: Qualify lead').first().json.accepted.tier, score: $('HTTP: Qualify lead').first().json.accepted.score, score_source: $('HTTP: Qualify lead').first().json.accepted.source, rubric_score: $('HTTP: Qualify lead').first().json.rubric.score, review_required: $('HTTP: Qualify lead').first().json.review_required, reasons: $('HTTP: Qualify lead').first().json.reasons, hubspot: $('HTTP: HubSpot upsert (warm)').first().json, slack: $json }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Respond: Warm lead",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1460, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://lead-app:8096/api/hubspot/contacts",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-API-Key", "value": "={{ $('Webhook: New Lead').first().json.headers['x-api-key'] || '' }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "HTTP: HubSpot archive (cold)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 600]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'routed', tier: $('HTTP: Qualify lead').first().json.accepted.tier, score: $('HTTP: Qualify lead').first().json.accepted.score, score_source: $('HTTP: Qualify lead').first().json.accepted.source, rubric_score: $('HTTP: Qualify lead').first().json.rubric.score, review_required: $('HTTP: Qualify lead').first().json.review_required, reasons: $('HTTP: Qualify lead').first().json.reasons, hubspot: $json, slack: { posted: false, destination: 'skipped' } }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000012",
+      "name": "Respond: Cold lead",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1220, 600]
+    }
+  ],
+  "connections": {
+    "Webhook: New Lead": { "main": [[{ "node": "HTTP: Qualify lead", "type": "main", "index": 0 }]] },
+    "HTTP: Qualify lead": { "main": [[{ "node": "Switch: Route by tier", "type": "main", "index": 0 }]] },
+    "Switch: Route by tier": {
+      "main": [
+        [{ "node": "Respond: Invalid lead", "type": "main", "index": 0 }],
+        [{ "node": "HTTP: HubSpot upsert (hot)", "type": "main", "index": 0 }],
+        [{ "node": "HTTP: HubSpot upsert (warm)", "type": "main", "index": 0 }],
+        [{ "node": "HTTP: HubSpot archive (cold)", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP: HubSpot upsert (hot)": { "main": [[{ "node": "HTTP: Slack alert (hot)", "type": "main", "index": 0 }]] },
+    "HTTP: Slack alert (hot)": { "main": [[{ "node": "Respond: Hot lead", "type": "main", "index": 0 }]] },
+    "HTTP: HubSpot upsert (warm)": { "main": [[{ "node": "HTTP: Slack note (warm)", "type": "main", "index": 0 }]] },
+    "HTTP: Slack note (warm)": { "main": [[{ "node": "Respond: Warm lead", "type": "main", "index": 0 }]] },
+    "HTTP: HubSpot archive (cold)": { "main": [[{ "node": "Respond: Cold lead", "type": "main", "index": 0 }]] }
+  },
+  "tags": [{ "name": "leads" }]
+}

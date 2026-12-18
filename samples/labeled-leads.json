@@ -1,0 +1,273 @@
+[
+  {
+    "id": "A",
+    "expected_score": 100,
+    "expected_tier": "hot",
+    "lead": {
+      "name": "Maria Santos",
+      "email": "maria.santos@northwind.io",
+      "company": "Northwind Logistics",
+      "role": "VP Operations",
+      "budget_usd": 40000,
+      "timeline": "this month",
+      "need": "We need n8n workflows to route inbound leads into HubSpot and Slack.",
+      "source": "referral",
+      "employees": 120
+    }
+  },
+  {
+    "id": "B",
+    "expected_score": 63,
+    "expected_tier": "warm",
+    "lead": {
+      "name": "Jon Reyes",
+      "email": "jon.reyes@gmail.com",
+      "company": "",
+      "role": "Marketing Manager",
+      "budget_usd": 5000,
+      "timeline": "this quarter",
+      "need": "Looking for a CRM automation tool for our small team.",
+      "source": "webinar"
+    }
+  },
+  {
+    "id": "C",
+    "expected_score": 0,
+    "expected_tier": "cold",
+    "lead": {
+      "name": "Alex Student",
+      "email": "alex.student@gmail.com",
+      "company": "",
+      "role": "student",
+      "budget_usd": 0,
+      "timeline": "someday",
+      "need": "homework help for my class project",
+      "source": "unknown"
+    }
+  },
+  {
+    "id": "D",
+    "expected_score": 15,
+    "expected_tier": "cold",
+    "lead": {
+      "name": "Bot Buyer",
+      "email": "bot.buyer@mailinator.com",
+      "company": "SEO Kings",
+      "role": "CEO",
+      "budget_usd": 100000,
+      "timeline": "asap",
+      "need": "buy cheap backlinks seo",
+      "source": "ads"
+    }
+  },
+  {
+    "id": "E",
+    "expected_score": 75,
+    "expected_tier": "hot",
+    "lead": {
+      "name": "Helen Cho",
+      "email": "helen.cho@acmetools.com",
+      "company": "Acme Tools",
+      "role": "Director of Operations",
+      "budget_usd": 8000,
+      "timeline": "this quarter",
+      "need": "a software tool",
+      "source": "website"
+    }
+  },
+  {
+    "id": "F",
+    "expected_score": 74,
+    "expected_tier": "warm",
+    "lead": {
+      "name": "Greg Hale",
+      "email": "greg.hale@gmail.com",
+      "company": "",
+      "role": "CEO",
+      "budget_usd": 25000,
+      "timeline": "this quarter",
+      "need": "software help",
+      "source": "ads"
+    }
+  },
+  {
+    "id": "G",
+    "expected_score": 45,
+    "expected_tier": "warm",
+    "lead": {
+      "name": "Mina Ortiz",
+      "email": "mina.ortiz@gmail.com",
+      "company": "",
+      "role": "Marketing Manager",
+      "budget_usd": 100,
+      "timeline": "this quarter",
+      "need": "software",
+      "source": "webinar"
+    }
+  },
+  {
+    "id": "H",
+    "expected_score": 44,
+    "expected_tier": "cold",
+    "lead": {
+      "name": "Noah Kim",
+      "email": "noah.kim@gmail.com",
+      "company": "",
+      "role": "Support Engineer",
+      "budget_usd": 2000,
+      "timeline": "this quarter",
+      "need": "software",
+      "source": "website"
+    }
+  },
+  {
+    "id": "K",
+    "expected_score": 66,
+    "expected_tier": "warm",
+    "lead": {
+      "name": "Ada Bright",
+      "email": "ada@brightforge.com",
+      "company": "Bright Forge",
+      "role": "Founder",
+      "budget_usd": "",
+      "timeline": "",
+      "need": "n8n crm integration for sales",
+      "source": "website"
+    }
+  },
+  {
+    "id": "L",
+    "expected_score": 37,
+    "expected_tier": "cold",
+    "lead": {
+      "name": "Lina Cruz",
+      "email": "lina.cruz@stateuni.edu",
+      "company": "State University",
+      "role": "student",
+      "budget_usd": 0,
+      "timeline": "asap",
+      "need": "Need HubSpot and Slack automation",
+      "source": "website"
+    }
+  },
+  {
+    "id": "M",
+    "expected_score": 87,
+    "expected_tier": "hot",
+    "lead": {
+      "name": "Omar Diaz",
+      "email": "omar@harborclinic.com",
+      "company": "Harbor Clinic",
+      "role": "Owner",
+      "budget_usd": 3000,
+      "timeline": "this month",
+      "need": "crm for the pipeline",
+      "source": "referral"
+    }
+  },
+  {
+    "id": "N",
+    "expected_score": 39,
+    "expected_tier": "cold",
+    "lead": {
+      "name": "Sam Growth",
+      "email": "sam.growth@gmail.com",
+      "company": "Growth Hack Co",
+      "role": "CEO",
+      "budget_usd": 90000,
+      "timeline": "asap",
+      "need": "Offering guest post for casino seo service",
+      "source": "ads"
+    }
+  },
+  {
+    "id": "O",
+    "expected_score": 65,
+    "expected_tier": "warm",
+    "lead": {
+      "name": "Riley Chen",
+      "email": "riley@mailinator.com",
+      "company": "Acme Robotics",
+      "role": "Founder",
+      "budget_usd": 40000,
+      "timeline": "this month",
+      "need": "We need n8n and HubSpot integration this month",
+      "source": "website"
+    }
+  },
+  {
+    "id": "S",
+    "expected_score": 62,
+    "expected_tier": "warm",
+    "lead": {
+      "name": "Priya Shah",
+      "email": "priya.shah@contoso.com",
+      "company": "",
+      "role": "Consultant",
+      "budget_usd": 8000,
+      "timeline": "next year",
+      "need": "Looking at a CRM",
+      "source": "webinar"
+    }
+  },
+  {
+    "id": "T",
+    "expected_score": 23,
+    "expected_tier": "cold",
+    "lead": {
+      "name": "Chris Poe",
+      "email": "chris.poe@yahoo.com",
+      "company": "",
+      "role": "",
+      "budget_usd": "",
+      "timeline": "",
+      "need": "",
+      "source": "unknown"
+    }
+  },
+  {
+    "id": "U",
+    "expected_score": 93,
+    "expected_tier": "hot",
+    "lead": {
+      "name": "Liza Nguyen",
+      "email": "liza@northstar.example",
+      "company": "Northstar Dental",
+      "role": "Director of Sales",
+      "budget_usd": "12k",
+      "timeline": "urgent",
+      "need": "slack alerts when a lead hits the CRM",
+      "source": "ads"
+    }
+  },
+  {
+    "id": "W",
+    "expected_score": 59,
+    "expected_tier": "warm",
+    "lead": {
+      "name": "Elena Vargas",
+      "email": "elena@riverandco.com",
+      "company": "River and Co",
+      "role": "Marketing Manager",
+      "budget_usd": "$2,000",
+      "timeline": "this quarter",
+      "need": "We need a software tool",
+      "source": "website"
+    }
+  },
+  {
+    "id": "X",
+    "expected_score": 100,
+    "expected_tier": "hot",
+    "lead": {
+      "name": "Owen Blake",
+      "email": "owen@blake-studio.com",
+      "company": "Blake Studio",
+      "role": "Founder",
+      "budget_usd": "40k",
+      "timeline": "this week",
+      "need": "n8n workflow into Slack",
+      "source": "referral"
+    }
+  }
+]

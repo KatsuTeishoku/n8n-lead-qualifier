@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Lead Qualifier</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #111; font: 14px/1.4 "Segoe UI", Helvetica, Arial, sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 28px 12px; border-bottom: 2px solid #111; }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: 0; }
+    header p { margin: 2px 0 0; color: #444; font-size: 12px; }
+    .ver { font-size: 12px; color: #333; text-align: right; }
+    main { display: grid; grid-template-columns: 460px 1fr; gap: 22px; padding: 16px 28px 20px; }
+    label { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #333; margin: 8px 0 3px; }
+    input, textarea { width: 100%; border: 1px solid #111; background: #fff; color: #111; padding: 7px 8px; font: inherit; }
+    textarea { min-height: 68px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    button { border: 1px solid #111; background: #fff; color: #111; padding: 7px 10px; font: inherit; cursor: pointer; }
+    button.primary { background: #111; color: #fff; }
+    button:disabled { opacity: .5; cursor: wait; }
+    .pipe { display: flex; gap: 8px; margin-bottom: 12px; }
+    .step { flex: 1; border: 1px solid #111; padding: 8px; min-height: 52px; }
+    .step b { display: block; font-size: 12px; }
+    .step span { color: #444; font-size: 12px; }
+    .step.on { background: #111; color: #fff; }
+    .step.on span { color: #ddd; }
+    .tier { font-size: 42px; font-weight: 700; letter-spacing: .04em; line-height: 1; }
+    .score { font-size: 28px; margin: 4px 0 8px; }
+    .muted { color: #444; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    .card { border: 1px solid #111; padding: 12px 14px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #ccc; text-align: left; padding: 4px 6px 4px 0; }
+    .err { color: #111; background: #f2f2f2; border: 1px solid #111; padding: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI Lead Qualifier</h1>
+      <p>Webhook → rubric + local LLM score → HubSpot Free CRM + Slack. 100% free, self-hosted.</p>
+    </div>
+    <div class="ver" id="health">loading health…</div>
+  </header>
+  <main>
+    <form id="form">
+      <div class="row">
+        <div><label for="name">Name</label><input id="name" required maxlength="80" /></div>
+        <div><label for="email">Email</label><input id="email" type="email" required maxlength="120" /></div>
+      </div>
+      <div class="row">
+        <div><label for="company">Company</label><input id="company" maxlength="120" /></div>
+        <div><label for="role">Role</label><input id="role" maxlength="80" /></div>
+      </div>
+      <div class="row">
+        <div><label for="budget">Budget (USD)</label><input id="budget" placeholder="40000 or 40k" /></div>
+        <div><label for="timeline">Timeline</label><input id="timeline" placeholder="this month" maxlength="80" /></div>
+      </div>
+      <label for="need">What do they need?</label>
+      <textarea id="need" maxlength="2000"></textarea>
+      <label for="source">Source</label>
+      <input id="source" maxlength="40" placeholder="website" />
+      <div class="examples">
+        <button type="button" id="ex-hot">Example: hot</button>
+        <button type="button" id="ex-warm">Example: warm</button>
+        <button type="button" id="ex-cold">Example: cold</button>
+        <button type="button" id="ex-spam">Example: spam</button>
+      </div>
+      <button class="primary" id="send" type="submit">Qualify and route</button>
+    </form>
+    <section>
+      <div class="pipe" id="pipe">
+        <div class="step" id="s1"><b>1 · Webhook</b><span>Form or n8n</span></div>
+        <div class="step" id="s2"><b>2 · Score</b><span>Rubric + LLM</span></div>
+        <div class="step" id="s3"><b>3 · HubSpot</b><span>Free CRM</span></div>
+        <div class="step" id="s4"><b>4 · Slack</b><span>Hot and warm</span></div>
+      </div>
+      <div id="out"><p class="muted">Submit a lead. Hot and warm leads are written to the CRM and posted to Slack. Cold leads are stored and do not ping Slack.</p></div>
+      <div class="card">
+        <b>Recent scores</b>
+        <table><thead><tr><th>Email</th><th>Tier</th><th>Score</th><th>Source</th></tr></thead><tbody id="recent"></tbody></table>
+      </div>
+    </section>
+  </main>
+  <script>
+    var examples = {
+      hot: { name: "Maria Santos", email: "maria.santos@northwind.io", company: "Northwind Logistics", role: "VP Operations", budget: "40000", timeline: "this month", need: "We need n8n workflows to route inbound leads into HubSpot and Slack.", source: "referral" },
+      warm: { name: "Jon Reyes", email: "jon.reyes@gmail.com", company: "", role: "Marketing Manager", budget: "5000", timeline: "this quarter", need: "Looking for a CRM automation tool for our small team.", source: "webinar" },
+      cold: { name: "Alex Student", email: "alex.student@gmail.com", company: "", role: "student", budget: "0", timeline: "someday", need: "homework help for my class project", source: "unknown" },
+      spam: { name: "Sam Growth", email: "sam.growth@gmail.com", company: "Growth Hack Co", role: "CEO", budget: "90000", timeline: "asap", need: "Offering guest post for casino seo service", source: "ads" }
+    };
+    function fill(key) {
+      var ex = examples[key];
+      Object.keys(ex).forEach(function (k) { document.getElementById(k === "budget" ? "budget" : k).value = ex[k]; });
+    }
+    ["hot", "warm", "cold", "spam"].forEach(function (key) {
+      document.getElementById("ex-" + key).addEventListener("click", function () { fill(key); });
+    });
+    function mark(ids) {
+      ["s1", "s2", "s3", "s4"].forEach(function (id) {
+        document.getElementById(id).className = "step" + (ids.indexOf(id) >= 0 ? " on" : "");
+      });
+    }
+    function loadRecent() {
+      fetch("/api/leads").then(function (r) { return r.json(); }).then(function (data) {
+        var body = document.getElementById("recent");
+        body.innerHTML = "";
+        (data.leads || []).forEach(function (row) {
+          var tr = document.createElement("tr");
+          [row.email || "—", row.ok ? row.tier : "invalid", row.ok ? String(row.accepted_score) : "—", row.source || "—"].forEach(function (text) {
+            var td = document.createElement("td");
+            td.textContent = text;
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        });
+      }).catch(function () {});
+    }
+    fetch("/api/health").then(function (r) { return r.json(); }).then(function (h) {
+      document.getElementById("health").textContent = "v" + h.version + " · mode " + h.qualify_mode + " · ollama " + h.ollama + " · hubspot " + h.hubspot + " · slack " + h.slack;
+    }).catch(function () { document.getElementById("health").textContent = "health check failed"; });
+    loadRecent();
+    document.getElementById("form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var button = document.getElementById("send");
+      button.disabled = true;
+      mark(["s1"]);
+      var payload = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        company: document.getElementById("company").value,
+        role: document.getElementById("role").value,
+        budget_usd: document.getElementById("budget").value,
+        timeline: document.getElementById("timeline").value,
+        need: document.getElementById("need").value,
+        source: document.getElementById("source").value,
+        score_mode: "rubric"
+      };
+      fetch("/api/qualify-and-route", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+        .then(function (res) {
+          var data = res.body;
+          if (!data.ok) {
+            mark(["s1"]);
+            document.getElementById("out").innerHTML = '<div class="err"></div>';
+            document.querySelector("#out .err").textContent = (data.errors || [data.error || "Request failed"]).join(" ");
+            return;
+          }
+          var steps = ["s1", "s2", "s3"];
+          if (data.slack && data.slack.posted) steps.push("s4");
+          mark(steps);
+          var reasons = (data.reasons || []).map(function (line) { return "<li></li>"; }).join("");
+          document.getElementById("out").innerHTML =
+            '<div class="tier" id="tier"></div><div class="score" id="score"></div><ul id="reasons">' + reasons + '</ul>' +
+            '<div class="card" id="crm"></div><div class="card" id="slack"></div>';
+          document.getElementById("tier").textContent = data.accepted.tier.toUpperCase();
+          document.getElementById("score").textContent = data.accepted.score + "/100 · source " + data.accepted.source + " · rubric " + data.rubric.score;
+          var items = document.querySelectorAll("#reasons li");
+          (data.reasons || []).forEach(function (line, i) { if (items[i]) items[i].textContent = line; });
+          var hub = data.hubspot || {};
+          document.getElementById("crm").textContent = "HubSpot (" + hub.destination + ") " + hub.action + " · " + (hub.contact_id || "no id") + " · lifecycle " + (hub.lifecycle || "—") + " · status " + (hub.lead_status || "—");
+          var slack = data.slack || {};
+          document.getElementById("slack").textContent = slack.posted ? slack.text : "Slack not sent. Cold and invalid leads do not ping a channel.";
+          loadRecent();
+        })
+        .catch(function (err) {
+          document.getElementById("out").innerHTML = '<div class="err"></div>';
+          document.querySelector("#out .err").textContent = String(err);
+        })
+        .then(function () { button.disabled = false; });
+    });
+  </script>
+</body>
+</html>
