@@ -86,7 +86,7 @@ Python on the host is not required to run or verify the stack. The unit tests ru
 
 ## Start it on Windows 11
 
-From this folder, with Docker Desktop already running and the Project 1 stack up:
+From this folder, with Docker Desktop already running and the Project 1 stack up. Command Prompt: `startLeadQualifier.cmd` starts the stack and `stopLeadQualifier.cmd` stops it. The database and the model stay. PowerShell:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\setup.ps1
